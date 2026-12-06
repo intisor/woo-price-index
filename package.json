@@ -24,5 +24,17 @@
     "fx",
     "index"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "author": {
+    "name": "Intisor Abdulawwal",
+    "url": "https://intitech.dev"
+  },
+  "homepage": "https://github.com/intisor/woo-price-index#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/intisor/woo-price-index.git"
+  },
+  "bugs": {
+    "url": "https://github.com/intisor/woo-price-index/issues"
+  }
 }

@@ -108,3 +108,7 @@ covering the fetch path, entity decoding, currency filtering and minor-unit math
 ## License
 
 MIT © 2026 Abdulawwal Intisor
+
+## Who built this
+
+Intisor Abdulawwal, [INTItech.dev](https://intitech.dev) — https://github.com/intisor
