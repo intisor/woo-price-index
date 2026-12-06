@@ -1,0 +1,23 @@
+[
+  {
+    "sku": "CBL-CU-2.5",
+    "store": "https://example-electrical.com",
+    "query": "2.5mm copper cable",
+    "unit": "coil",
+    "delayMs": 500
+  },
+  {
+    "sku": "BRK-63A-3P",
+    "store": "https://example-electrical.com",
+    "query": "63A 3 pole MCB",
+    "unit": "unit",
+    "delayMs": 500
+  },
+  {
+    "sku": "HVAC-BRAZE-1KG",
+    "store": "https://example-hvac.com",
+    "query": "copper brazing rod",
+    "unit": "kg",
+    "delayMs": 5000
+  }
+]

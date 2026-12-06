@@ -1,0 +1,28 @@
+{
+  "name": "woo-price-index",
+  "version": "0.1.0",
+  "description": "Zero-dependency price benchmark scraper for WooCommerce Store API storefronts, with FX fallback.",
+  "type": "module",
+  "bin": {
+    "woo-price-index": "./bin/woo-price-index.mjs"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "woocommerce",
+    "price",
+    "scraper",
+    "benchmark",
+    "fx",
+    "index"
+  ],
+  "license": "MIT"
+}

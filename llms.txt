@@ -1,0 +1,110 @@
+# woo-price-index
+
+> Benchmark prices from public WooCommerce Store API storefronts, with exchange-rate
+> fallback. Zero dependencies, integer money, per-store pacing.
+
+Canonical machine-readable spec. Package: `woo-price-index` (npm, CLI). Library code in
+`src/index.mjs`.
+
+## Endpoint
+
+`GET {store}/wp-json/wc/store/v1/products?search=<q>&per_page=<n>`
+
+This is the endpoint WooCommerce's own block cart uses, so it is public and keyless. Prices
+arrive as **integers plus an exponent**:
+
+```json
+{ "prices": { "price": "38500", "regular_price": "42000",
+              "currency_code": "NGN", "currency_minor_unit": 2 } }
+```
+
+That means 385.00, not 38500. Getting this wrong by a factor of 100 is the most common bug
+this package exists to prevent.
+
+## CLI
+
+```bash
+woo-price-index --targets targets.json [--out benchmarks.json]
+                [--currency NGN] [--per-page 5] [--delay 500] [--no-fx] [--dry-run] [--json]
+```
+
+| Flag | Default | |
+| :--- | :--- | :--- |
+| `--targets <file>` | — | required, JSON array |
+| `--out <file>` | `benchmarks.json` | |
+| `--currency <code>` | `NGN` | only offers in this currency are accepted |
+| `--per-page <n>` | `5` | 1..100 |
+| `--delay <ms>` | `500` | minimum gap per host |
+| `--no-fx` | off | skip the rate lookup |
+| `--dry-run` | off | validate + print plan, no fetching |
+| `--json` | off | also print the report |
+
+Exit codes: `0` at least one price, `1` nothing priced, `2` bad arguments.
+
+## Target file
+
+```json
+[{ "sku": "CBL-2.5", "store": "https://shop.example",
+   "query": "2.5mm cable", "unit": "coil", "delayMs": 500 }]
+```
+
+`sku`, `store`, `query` required. `store` must be http(s). `unit` and `delayMs` optional.
+
+## Library API
+
+```js
+import { fetchTarget, runTargets, fetchFx, pickOffer, buildReport,
+         toMajorUnits, decodeEntities, storeUrl, hostOf, validateTarget,
+         DEFAULT_DELAY_MS, DEFAULT_PER_PAGE } from 'woo-price-index/src/index.mjs';
+
+const result = await fetchTarget({ sku, store, query }, { currency: 'NGN', perPage: 5, fetchJson });
+// { status: 'OK'|'NO_VALID_OFFER'|'INVALID_PAYLOAD'|'HTTP_<code>'|'ERROR',
+//   price, regularPrice, onSale, title, productUrl, productId, sourceUrl, ... }
+
+const results = await runTargets(targets, { currency, perPage, defaultDelayMs, sleep, now, fetchTargetImpl });
+const report  = buildReport(results, { fx, startedAtUtc, currency });
+```
+
+`sleep`, `now` and `fetchTargetImpl` are injectable so pacing and failure paths are testable
+without waiting or hitting the network.
+
+## Report shape
+
+```json
+{ "generatedAtUtc": "…", "startedAtUtc": "…", "currency": "NGN",
+  "fx": { "base": "USD", "quote": "NGN", "rate": 1357.5945, "source": "fawazahmed0/currency-api" },
+  "okCount": 2, "totalTargets": 3, "benchmarks": [ … ] }
+```
+
+Exactly one entry per target, in input order. Failures keep `status` and `error`.
+
+## Rules
+
+- **Money is integer minor units until display.** `toMajorUnits(minor, exponent)` divides by
+  `10 ** exponent` and rounds once, at the end.
+- **Sale price wins**, `regularPrice` is preserved so a discount can be reported honestly.
+- **Failures are values, not exceptions.** A dead store cannot abort a run.
+- **Pacing is per host**, and the timer resets per host. Keep `--delay`; keep the honest user
+  agent. This reads public data a shopper can see; it does not log in, cart or order.
+
+## Gotchas an LLM usually gets wrong
+
+- `currency_minor_unit` is not always 2. Currencies with 0 or 3 decimals exist; use the field.
+- WooCommerce emits HTML entities in `name` (`&amp;`, `&#8211;`). Decode with
+  `decodeEntities`, do not regex for `&amp;` only.
+- `prices.price` is a **string**. `Number()` it, but keep the integer exponent maths.
+- `prices.regular_price` can equal `prices.price`; that is not a discount.
+- Do not add a scraping library. The Store API is JSON; if it 404s the store disabled it.
+
+## Test
+
+```bash
+npm test   # node --test, 33 assertions
+```
+
+Includes an integration test that serves a real Store API payload from a local HTTP server,
+covering the fetch path, entity decoding, currency filtering and minor-unit maths.
+
+## License
+
+MIT © 2026 Abdulawwal Intisor
